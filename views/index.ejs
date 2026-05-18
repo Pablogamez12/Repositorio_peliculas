@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Repositorio de Películas</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <h1>CineRepo</h1>
+    <div>
+      <% if (usuario) { %>
+        <span>Hola, <%= usuario.nombre %></span>
+        <a href="/agregar">Agregar película</a>
+        <a href="/logout">Cerrar sesión</a>
+      <% } else { %>
+        <a href="/login">Iniciar sesión</a>
+        <a href="/registro">Registrarse</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <main>
+    <form action="/" method="GET">
+      <input type="text" name="q" placeholder="Buscar películas..." value="<%= busqueda %>">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div class="catalogo">
+      <% if (peliculas.length === 0) { %>
+        <p>No se encontraron películas.</p>
+      <% } %>
+      <% peliculas.forEach(pelicula => { %>
+        <div class="tarjeta">
+          <h2><%= pelicula.nombre %></h2>
+          <p><strong>Año:</strong> <%= pelicula.anio %></p>
+          <p><strong>Director:</strong> <%= pelicula.director %></p>
+          <p><strong>Actores:</strong> <%= pelicula.actores %></p>
+          <p class="duenio">Agregada por: <%= pelicula.usuario ? pelicula.usuario.nombre : 'desconocido' %></p>
+          <% if (usuario && (usuario._id.toString() === pelicula.usuario?._id.toString() || usuario.esAdmin)) { %>
+            <div class="acciones">
+              <% if (usuario._id.toString() === pelicula.usuario?._id.toString()) { %>
+                <a href="/editar/<%= pelicula._id %>">Editar</a>
+              <% } %>
+              <form action="/borrar/<%= pelicula._id %>" method="POST">
+                <button type="submit">Borrar</button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  </main>
+</body>
+</html>
